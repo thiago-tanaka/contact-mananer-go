@@ -1,15 +1,26 @@
 # Contact Manager
 
-A command-line contact management application written in Go.
+A contact management application written in Go with both CLI and web interfaces.
 
 ## Features
 
+### CLI Features
 - Add, update, delete, and search contacts
 - List all contacts or view individual details
 - Mark contacts as favorites
 - Export contacts to JSON, CSV, or vCard formats
-- SQLite database for persistent storage
 - Input validation for emails and phone numbers
+
+### Web Features
+- HTTP server with REST API
+- Single-page web interface (HTML/CSS/JavaScript)
+- Full CRUD operations via API
+- Graceful shutdown support
+- CORS-enabled for API access
+
+### General
+- SQLite database for persistent storage
+- Reuses same repository layer for CLI and web
 
 ## Requirements
 
@@ -31,6 +42,75 @@ make build
 ```
 
 ## Usage
+
+### Web Interface
+
+Start the HTTP server:
+
+```bash
+# Start server on default port (8080)
+./contact-manager serve
+
+# Start on custom port
+./contact-manager serve --port 3000
+
+# Bind to specific host
+./contact-manager serve --host 0.0.0.0 --port 8080
+
+# Using Makefile
+make serve
+```
+
+Then open your browser at `http://localhost:8080`
+
+**Web Interface Preview:**
+
+<img src="docs/images/web-interface.png" alt="Web Interface" width="500">
+
+#### REST API Endpoints
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| GET | `/api/contacts` | List all contacts |
+| GET | `/api/contacts/{id}` | Get contact by ID |
+| POST | `/api/contacts` | Create new contact |
+| PUT | `/api/contacts/{id}` | Update contact |
+| DELETE | `/api/contacts/{id}` | Delete contact |
+
+**Example API usage:**
+
+```bash
+# List all contacts
+curl http://localhost:8080/api/contacts
+
+# Get contact by ID
+curl http://localhost:8080/api/contacts/1
+
+# Create contact
+curl -X POST http://localhost:8080/api/contacts \
+  -H "Content-Type: application/json" \
+  -d '{
+    "first_name": "John",
+    "last_name": "Doe",
+    "email": "john@example.com",
+    "phone": "555-1234",
+    "is_favorite": false
+  }'
+
+# Update contact
+curl -X PUT http://localhost:8080/api/contacts/1 \
+  -H "Content-Type: application/json" \
+  -d '{"email": "newemail@example.com"}'
+
+# Delete contact
+curl -X DELETE http://localhost:8080/api/contacts/1
+```
+
+The server supports graceful shutdown (Ctrl+C) and will wait up to 10 seconds for ongoing requests to complete.
+
+---
+
+### CLI Interface
 
 ### Add a contact
 
@@ -157,6 +237,7 @@ By default, exports are saved to `exports/contacts_YYYYMMDD_HHMMSS.{ext}`.
 │   │   ├── repository.go    # Factory pattern for DI
 │   │   ├── help.go          # Manual help system
 │   │   ├── util.go          # Argument reordering helpers
+│   │   ├── serve.go         # Serve command (HTTP server)
 │   │   ├── add.go           # Add command
 │   │   ├── list.go          # List command
 │   │   ├── show.go          # Show command
@@ -166,6 +247,12 @@ By default, exports are saved to `exports/contacts_YYYYMMDD_HHMMSS.{ext}`.
 │   │   ├── export.go        # Export command
 │   │   ├── helpers.go       # Display helpers
 │   │   └── commands_test.go # Command tests
+│   ├── server/              # HTTP server (stdlib net/http)
+│   │   ├── server.go        # Server setup & graceful shutdown
+│   │   ├── routes.go        # Route registration
+│   │   ├── handlers.go      # HTTP handlers (CRUD)
+│   │   ├── request.go       # Request/response structs
+│   │   └── middleware.go    # CORS middleware
 │   ├── model/               # Data structures
 │   │   └── contact.go
 │   ├── repository/          # Database layer
@@ -175,6 +262,11 @@ By default, exports are saved to `exports/contacts_YYYYMMDD_HHMMSS.{ext}`.
 │   │   └── util.go          # Helper functions
 │   └── validator/           # Input validation
 │       └── validator.go
+├── web/                     # Web interface
+│   └── index.html           # SPA with vanilla JS
+├── docs/                    # Documentation
+│   └── images/              # Screenshots and images
+│       └── web-interface.png
 ├── data/                    # SQLite database
 ├── exports/                 # Export files
 ├── Makefile
@@ -184,17 +276,32 @@ By default, exports are saved to `exports/contacts_YYYYMMDD_HHMMSS.{ext}`.
 
 ### Architecture Notes
 
-This project uses **Go stdlib only** (no CLI frameworks like Cobra):
+This project uses **Go stdlib only** (no frameworks):
+
+**CLI:**
 - **flag package**: Manual flag parsing with `flag.NewFlagSet()` per command
 - **Switch dispatch**: `main.go` routes commands using `switch/case` on `os.Args[1]`
-- **Factory pattern**: Repository injection for testable code
 - **Argument reordering**: Custom helper to support intuitive CLI interfaces like `update <id> [flags]`
+
+**Web Server:**
+- **net/http package**: Built-in HTTP server (no Gin, Echo, etc.)
+- **Manual routing**: stdlib `ServeMux` with method switching
+- **Graceful shutdown**: Context-based timeout handling
+- **Vanilla JavaScript**: No frontend frameworks, plain HTML/CSS/JS
+
+**Shared:**
+- **Factory pattern**: Repository injection for testable code
+- **Same repository layer**: CLI and web share database access
+- **Same validation**: Both interfaces use identical validation functions
 
 ## Development
 
 ```bash
 # Build
 make build
+
+# Run web server
+make serve
 
 # Run tests
 make test
@@ -210,6 +317,12 @@ make lint
 
 # Clean build artifacts
 make clean
+
+# Clean database
+make clean-db
+
+# Reset database (remove and recreate)
+make reset-db
 ```
 
 ## Configuration

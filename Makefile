@@ -1,7 +1,7 @@
 # Contact Manager - Go Version
 # Makefile for building and running the Go application
 
-.PHONY: all build run test clean deps help
+.PHONY: all build run test clean deps help serve clean-db reset-db
 
 # Binary name
 BINARY=contact-manager
@@ -54,6 +54,23 @@ lint:
 	go vet ./...
 	@echo "✓ Lint complete"
 
+# Start web server
+serve: build
+	@echo "Starting web server..."
+	./$(BINARY) serve
+
+# Clean database
+clean-db:
+	@echo "Removing database..."
+	rm -f data/contacts.db
+	@echo "✓ Database removed"
+
+# Reset database (remove and recreate empty)
+reset-db: clean-db
+	@echo "Recreating empty database..."
+	./$(BINARY) list > /dev/null 2>&1 || true
+	@echo "✓ Database reset complete"
+
 # Show help
 help:
 	@echo "Contact Manager (Go) - Build Commands"
@@ -61,11 +78,14 @@ help:
 	@echo "Usage: make [target]"
 	@echo ""
 	@echo "Targets:"
-	@echo "  build    Build the binary (default)"
-	@echo "  run      Build and run"
-	@echo "  test     Run tests"
-	@echo "  clean    Remove build artifacts"
-	@echo "  deps     Download dependencies"
-	@echo "  fmt      Format code"
-	@echo "  lint     Run go vet"
-	@echo "  help     Show this help"
+	@echo "  build      Build the binary (default)"
+	@echo "  run        Build and run"
+	@echo "  test       Run tests"
+	@echo "  clean      Remove build artifacts"
+	@echo "  deps       Download dependencies"
+	@echo "  fmt        Format code"
+	@echo "  lint       Run go vet"
+	@echo "  serve      Start web server"
+	@echo "  clean-db   Remove database file"
+	@echo "  reset-db   Reset database (remove and recreate empty)"
+	@echo "  help       Show this help"

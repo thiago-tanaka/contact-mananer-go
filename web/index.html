@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        /* Create Form */
+        .form-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .form-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        textarea {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+            padding: 6px 12px;
+            font-size: 0.9em;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .btn-edit {
+            background: #3498db;
+            color: white;
+            padding: 6px 12px;
+            font-size: 0.9em;
+            margin-right: 5px;
+        }
+
+        .btn-edit:hover {
+            background: #2980b9;
+        }
+
+        /* Table */
+        .table-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .table-header h2 {
+            color: #333;
+            font-size: 1.5em;
+        }
+
+        .count-badge {
+            background: #667eea;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f8f9fa;
+            color: #333;
+            font-weight: 600;
+            text-align: left;
+            padding: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .favorite {
+            color: #f39c12;
+            font-size: 1.3em;
+        }
+
+        .actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        /* Loading & Error */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 1.2em;
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 20px 0;
+            border-left: 4px solid #c33;
+        }
+
+        .success {
+            background: #efe;
+            color: #3c3;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 20px 0;
+            border-left: 4px solid #3c3;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: #333;
+        }
+
+        .close-btn {
+            font-size: 2em;
+            cursor: pointer;
+            color: #999;
+            background: none;
+            border: none;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        @media (max-width: 768px) {
+            table {
+                font-size: 0.9em;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>📇 Contact Manager</h1>
+            <p class="subtitle">Contact manager with Go + SQLite</p>
+        </header>
+
+        <!-- Messages -->
+        <div id="message"></div>
+
+        <!-- Create Form -->
+        <div class="form-section">
+            <h2>➕ Add New Contact</h2>
+            <form id="create-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="first-name">First Name *</label>
+                        <input type="text" id="first-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="last-name">Last Name *</label>
+                        <input type="text" id="last-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email">
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Phone</label>
+                        <input type="text" id="phone">
+                    </div>
+                    <div class="form-group">
+                        <label for="address">Address</label>
+                        <input type="text" id="address">
+                    </div>
+                    <div class="form-group">
+                        <label for="notes">Notes</label>
+                        <textarea id="notes"></textarea>
+                    </div>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="favorite">
+                    <label for="favorite">⭐ Mark as favorite</label>
+                </div>
+                <button type="submit" class="btn btn-primary" style="margin-top: 15px;">
+                    Add Contact
+                </button>
+            </form>
+        </div>
+
+        <!-- Contacts Table -->
+        <div class="table-section">
+            <div class="table-header">
+                <h2>📋 Contact List</h2>
+                <span class="count-badge" id="count">0 contacts</span>
+            </div>
+
+            <div id="loading" class="loading">Loading contacts...</div>
+            <div id="empty" class="empty" style="display: none;">
+                <div class="empty-icon">📭</div>
+                <h3>No contacts found</h3>
+                <p>Add your first contact using the form above!</p>
+            </div>
+
+            <table id="contacts-table" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Fav</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="contacts-body">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="edit-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>✏️ Edit Contact</h2>
+                <button class="close-btn" onclick="closeEditModal()">&times;</button>
+            </div>
+            <form id="edit-form">
+                <input type="hidden" id="edit-id">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="edit-first-name">First Name *</label>
+                        <input type="text" id="edit-first-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-last-name">Last Name *</label>
+                        <input type="text" id="edit-last-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-email">Email</label>
+                        <input type="email" id="edit-email">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-phone">Phone</label>
+                        <input type="text" id="edit-phone">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-address">Address</label>
+                        <input type="text" id="edit-address">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-notes">Notes</label>
+                        <textarea id="edit-notes"></textarea>
+                    </div>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="edit-favorite">
+                    <label for="edit-favorite">⭐ Mark as favorite</label>
+                </div>
+                <button type="submit" class="btn btn-primary" style="margin-top: 15px;">
+                    Save Changes
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080/api';
+
+        // State
+        let contacts = [];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadContacts();
+            setupFormHandlers();
+        });
+
+        // --- LOAD (GET) ---
+        async function loadContacts() {
+            try {
+                const response = await fetch(`${API_BASE}/contacts`);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                contacts = await response.json();
+                renderContacts();
+
+            } catch (error) {
+                showError('Error loading contacts: ' + error.message);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        // --- RENDER ---
+        function renderContacts() {
+            const tbody = document.getElementById('contacts-body');
+            const table = document.getElementById('contacts-table');
+            const empty = document.getElementById('empty');
+            const countBadge = document.getElementById('count');
+
+            tbody.innerHTML = '';
+
+            if (contacts.length === 0) {
+                table.style.display = 'none';
+                empty.style.display = 'block';
+                countBadge.textContent = '0 contacts';
+                return;
+            }
+
+            table.style.display = 'table';
+            empty.style.display = 'none';
+            countBadge.textContent = `${contacts.length} contact${contacts.length > 1 ? 's' : ''}`;
+
+            contacts.forEach(contact => {
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td>${contact.id}</td>
+                    <td><strong>${contact.first_name} ${contact.last_name}</strong></td>
+                    <td>${contact.email || '-'}</td>
+                    <td>${contact.phone || '-'}</td>
+                    <td>${contact.is_favorite ? '<span class="favorite">★</span>' : ''}</td>
+                    <td class="actions">
+                        <button class="btn btn-edit" onclick="editContact(${contact.id})">Edit</button>
+                        <button class="btn btn-danger" onclick="deleteContact(${contact.id}, '${contact.first_name} ${contact.last_name}')">Delete</button>
+                    </td>
+                `;
+            });
+        }
+
+        // --- CREATE (POST) ---
+        function setupFormHandlers() {
+            document.getElementById('create-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const data = {
+                    first_name: document.getElementById('first-name').value,
+                    last_name: document.getElementById('last-name').value,
+                    email: document.getElementById('email').value,
+                    phone: document.getElementById('phone').value,
+                    address: document.getElementById('address').value,
+                    notes: document.getElementById('notes').value,
+                    is_favorite: document.getElementById('favorite').checked
+                };
+
+                try {
+                    const response = await fetch(`${API_BASE}/contacts`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+
+                    if (!response.ok) {
+                        const error = await response.json();
+                        throw new Error(error.error || 'Error creating contact');
+                    }
+
+                    const newContact = await response.json();
+                    showSuccess(`Contact "${newContact.first_name} ${newContact.last_name}" created successfully!`);
+
+                    // Clear form
+                    e.target.reset();
+
+                    // Reload list
+                    await loadContacts();
+
+                } catch (error) {
+                    showError('Error creating contact: ' + error.message);
+                }
+            });
+
+            // Edit form
+            document.getElementById('edit-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await updateContact();
+            });
+        }
+
+        // --- EDIT (PUT) ---
+        function editContact(id) {
+            const contact = contacts.find(c => c.id === id);
+            if (!contact) return;
+
+            // Fill modal
+            document.getElementById('edit-id').value = contact.id;
+            document.getElementById('edit-first-name').value = contact.first_name;
+            document.getElementById('edit-last-name').value = contact.last_name;
+            document.getElementById('edit-email').value = contact.email || '';
+            document.getElementById('edit-phone').value = contact.phone || '';
+            document.getElementById('edit-address').value = contact.address || '';
+            document.getElementById('edit-notes').value = contact.notes || '';
+            document.getElementById('edit-favorite').checked = contact.is_favorite;
+
+            // Show modal
+            document.getElementById('edit-modal').classList.add('active');
+        }
+
+        function closeEditModal() {
+            document.getElementById('edit-modal').classList.remove('active');
+        }
+
+        async function updateContact() {
+            const id = document.getElementById('edit-id').value;
+
+            const data = {
+                first_name: document.getElementById('edit-first-name').value,
+                last_name: document.getElementById('edit-last-name').value,
+                email: document.getElementById('edit-email').value,
+                phone: document.getElementById('edit-phone').value,
+                address: document.getElementById('edit-address').value,
+                notes: document.getElementById('edit-notes').value,
+                is_favorite: document.getElementById('edit-favorite').checked
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/contacts/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Error updating contact');
+                }
+
+                showSuccess('Contact updated successfully!');
+                closeEditModal();
+                await loadContacts();
+
+            } catch (error) {
+                showError('Error updating contact: ' + error.message);
+            }
+        }
+
+        // --- DELETE ---
+        async function deleteContact(id, name) {
+            if (!confirm(`Are you sure you want to delete "${name}"?`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/contacts/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Error deleting contact');
+                }
+
+                showSuccess(`Contact "${name}" deleted successfully!`);
+                await loadContacts();
+
+            } catch (error) {
+                showError('Error deleting contact: ' + error.message);
+            }
+        }
+
+        // --- MESSAGES ---
+        function showMessage(message, type) {
+            const msgDiv = document.getElementById('message');
+            msgDiv.innerHTML = `<div class="${type}">${message}</div>`;
+            setTimeout(() => {
+                msgDiv.innerHTML = '';
+            }, 5000);
+        }
+
+        function showSuccess(message) {
+            showMessage(message, 'success');
+        }
+
+        function showError(message) {
+            showMessage(message, 'error');
+        }
+    </script>
+</body>
+</html>

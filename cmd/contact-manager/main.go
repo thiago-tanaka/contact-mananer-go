@@ -52,6 +52,8 @@ func main() {
 		err = cmd.CmdDelete(os.Args[2:])
 	case "export":
 		err = cmd.CmdExport(os.Args[2:])
+	case "serve":
+		err = cmd.CmdServe(os.Args[2:])
 	default:
 		fmt.Fprintf(os.Stderr, "Error: unknown command '%s'\n\n", command)
 		cmd.PrintUsage()
